@@ -43,15 +43,23 @@ Java还有一个自动装箱机制来帮助程序员执行这一任务：装箱�
 |---------------|----------------|---------------|------------------|
 | Comparator<T>	| 	 	 |               |// java.util.Comparator <br>public interface Comparator<T> { <br>    public int compare(T o1, T o2); <br>    }|
 | Runnable	| | | 	 	 // java.lang.Runnable<br>public interface Runnable{<br>  public void run();<br>}|
-| Predicate<T>	| T->boolean    |     	 IntPredicate, LongPredicate, DoublePredicate 	| |
-| Consumer<T>   |    	 T->void|	 IntConsumer, LongConsumer, DoubleConsumer 	|| 
-| Function<T, R>|  	 T->R	|   IntFunctin<R><br>IntToDoubleFunction<br>IntToLongFunction<br>LongFunction<R>	 <br>LongToDoubleFunction<br>LongToIntFunction<br> DoubleFunction<R><br>ToIntFunction<T>	<br>ToLongFunction<T><br> ToDoubleFunction<T>| |
+| Predicate<T>	| T->boolean    |     	 IntPredicate, LongPredicate, DoublePredicate 	|@FunctionalInterface<br> public interface Predicate<T>{    <br>    boolean test(T t); <br>} |
+| Consumer<T>   |    	 T->void|	 IntConsumer, LongConsumer, DoubleConsumer |public interface Consumer<T>{<br>    void accept(T t);<br>}| 
+| Function<T, R>|  	 T->R	|   IntFunctin<R><br>IntToDoubleFunction<br>IntToLongFunction<br>LongFunction<R>	 <br>LongToDoubleFunction<br>LongToIntFunction<br> DoubleFunction<R><br>ToIntFunction<T>	<br>ToLongFunction<T><br> ToDoubleFunction<T>|public interface Function<T, R>{ <br>   R apply(T t); <br>} |
 | Supplier<T>	| () -> T 	| BooleanSupplier,<br> IntSupplier,<br> LongSupplier,<br> DoubleSupplier<br>| |
 |UnaryOpeartor<T>|	 T->T	| IntUnaryOperator<br> LongUnaryOperator<br>DoubleUnaryOperator	 | |
 |BinaryOperator<T>|	 (T, T) -> T|	 IntBinaryOperator<br>LongBinaryOperator<br>DoubleBinaryOperator| | |BiPredicate<L, R>|	 (L, R) -> boolean| | 	 	 |
 |BiConsumer<T, U>|	 (T, U) -> void	 |ObjIntConsumer<T><br>ObjLongConsumer<T><br>ObjDoulbeConsumer<T>| | |BiFunction<T, U, R>|	 (T, U) -> R	 |ToIntBiFunction<T, U>	<br>ToLongBiFunction<T, U><br>ToDoubleBiFunction<T, U>| |
  	 	 	 
 
+Lambdas及函数式接口的例子:
 
+|使用案例| Lambda 例子| 对应的函数式接口|
+|boolean 表达式| (List<String> list)-> list.isEmpty() | Predicate<List<String>>|
+|创建对象|()->new Apple(10) |Supplier<Apple>|
+|消费对象|(Apple a)->System.out.println(a.getWeight()) | Consumer<Apple) |
+|从对象中提取|(String s)->s.length() | Function<String, Integer> or ToIntFunction<String> |
+|合并两个值|(int a, int b)-> a*b | IntBinaryOperator |
+|比较两个对象|(Apple a1, Apple a2)->a1.getWeight().compare(a2.getWeight()) | Comparator<Apple> or BiFunction<Apple, Apple, Integer> or ToIntBiFunction<Apple, Apple>|
 
 
