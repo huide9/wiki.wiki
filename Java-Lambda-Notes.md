@@ -1,14 +1,24 @@
 ##### Table of Contents  
-[Lambda Notes](#Lambda-Notes) <br>
 [Java 8中有效的Lambda表达式](#Java-8中有效的Lambda表达式) <br>
 [函数式接口](#函数式接口)<br>
 [函数描述符](#函数描述符)<br>
+[Java 8中的常用函数式接口](#Java-8中的常用函数式接口)<br>
+ - [异常 Lambda 还有函数式接口](#异常-Lambda-还有函数式接口)<br>
+ - [类型检查](#类型检查)<br>
+   - [同样的Lambda 不同的函数式接口](#同样的Lambda-不同的函数式接口)<br>
+ - [菱形运算符](#菱形运算符)<br>
+ - [特殊的void兼容规则](#特殊的void兼容规则)<br>
+ - [类型推断](#类型推断)<br>
+ - [使用局部变量](#使用局部变量)<br>
+   - [对局部变量的限制](#对局部变量的限制)<br>
+ - [闭包](#闭包)<br>
 [方法引用](#方法引用)<br>
- *[方法引用介绍](#方法引用介绍)<br>
- *[如何构建方法引用](#如何构建方法引用) <br>
- *[构造函数引用](#构造函数引用)<br>
-[Java 8中的常用函数式接口](*Java-8中的常用函数式接口)
-# Lambda Notes
+ - [方法引用介绍](#方法引用介绍)<br>
+ - [Lambda及其等效方法引用的例子:](#Lambda及其等效方法引用的例子:)<br>
+   - [如何构建方法引用](#如何构建方法引用) <br>
+ - [构造函数引用](#构造函数引用)<br>
+   - [实例-创建一个含三个参数的构造函数的函数式接口并引用](#实例-创建一个含三个参数的构造函数的函数式接口并引用)
+
 
 ## Java 8中有效的Lambda表达式
 |序号|表达式 | 说明 |
@@ -94,10 +104,10 @@ Java类型要么是引用类型（比如Byte、 Integer、 Object、 List） ，
 | Supplier<T>	| () -> T 	| BooleanSupplier,<br> IntSupplier,<br> LongSupplier,<br> DoubleSupplier<br>| |
 |UnaryOpeartor<T>|	 T->T	| IntUnaryOperator<br> LongUnaryOperator<br>DoubleUnaryOperator	 | |
 |BinaryOperator<T>|	 (T, T) -> T|	 IntBinaryOperator<br>LongBinaryOperator<br>DoubleBinaryOperator| | |BiPredicate<L, R>|	 (L, R) -> boolean| | 	 	 |
-|BiConsumer<T, U>|	 (T, U) -> void	 |ObjIntConsumer<T><br>ObjLongConsumer<T><br>ObjDoulbeConsumer<T>| | |BiFunction<T, U, R>|	 (T, U) -> R	 |ToIntBiFunction<T, U>	<br>ToLongBiFunction<T, U><br>ToDoubleBiFunction<T, U>| |
+|BiConsumer<T, U>|	 (T, U) -> void	 |ObjIntConsumer<T><br>ObjLongConsumer<T><br>ObjDoulbeConsumer<T>| | |BiFunction<T, U, R>|	 (T, U) -> R	 |ToIntBiFunction<T, U>	<br>ToLongBiFunction<T, U><br>ToDoubleBiFunction<T, U>| 具有唯一一个抽象方法叫作apply|
  	 	 	 
 
-Lambdas及函数式接口的例子:
+**Lambdas及函数式接口的例子:**
 
 |使用案例| Lambda 例子| 对应的函数式接口|
 |-------|-----------|--------------|
@@ -108,9 +118,119 @@ Lambdas及函数式接口的例子:
 |合并两个值|(int a, int b)-> a*b | IntBinaryOperator |
 |比较两个对象|(Apple a1, Apple a2)->a1.getWeight().compare(a2.getWeight()) | Comparator<Apple> or BiFunction<Apple, Apple, Integer> or ToIntBiFunction<Apple, Apple>|
 
+### 异常 Lambda 还有函数式接口
+* 任何函数式接口都不允许抛出受检异常（checked exception）。
+* 如果你需要Lambda表达式来抛出异常，有两种办法：
+  - 定义一个自己的函数式接口，并声明受检异常，
+```
+    @FunctionalInterface
+    public interface BufferedReaderProcessor {
+        String process(BufferedReader b) throws IOException;
+    }
+    BufferedReaderProcessor p = (BufferedReader br) -> br.readLine();
+```
+  - 或者把Lambda包在一个try/catch块中。
 
-## 方法引用
-### 方法引用介绍
+在使用一个接受函数式接口的API时，比如Function<T, R>，没有办法自己创建一个（函数式接口），这种情况下，你可以显式捕捉受检异常：
+```
+    Function<BufferedReader, String> f = (BufferedReader b) -> {
+        try {
+            return b.readLine();
+        }
+        catch(IOException e) {
+            throw new RuntimeException(e);
+        }
+    };  
+```
+
+### 类型检查 
+Lambda的类型是从使用Lambda的上下文推断出来的。上下文（比如，接受它传递的方法的参数，或接受它的值的局部变量）中Lambda表达式需要的类型称为目标类型.
+
+**实例说明：**
+```
+ List<Apple> heavierThen150g = 
+           filter(inventory, (Apple a) -> a.getWeight() > 150 );
+  
+ public interface Predicate<T>{             // Apple -> boolean 接受Apple 返回 boolean
+        boolean test(T);                         
+ }
+```
+
+
+类型检查过程可以分解为如下所示。sec.3.5 page: 70/374 <<Java8 in action>>
+ 首先，你要找出filter方法的声明。
+ 第二，要求它是Predicate<Apple>（目标类型）对象的第二个正式参数。
+ 第三， Predicate<Apple>是一个函数式接口，定义了一个叫作test的抽象方法。
+ 第四， test方法描述了一个函数描述符，它可以接受一个Apple，并返回一个boolean。
+ 最后， filter的任何实际参数都必须匹配这个要求。
+
+
+
+#### 同样的Lambda 不同的函数式接口
+有了目标类型的概念，同一个Lambda表达式就可以与不同的函数式接口联系起来，只要它们的抽象方法签名能够兼容。比如，前面提到的Callable和PrivilegedAction，这两个接口都代表着什么也不接受且返回一个泛型T的函数。 因此，下面两个赋值是有效的：
+
+    Callable<Integer> c = () -> 42;
+    PrivilegedAction<Integer> p = () -> 42;
+
+
+### 菱形运算符 
+Java 7中已经引入了菱形运算符（<>），利用泛型推断从上下文推断类型的思想（这一思想甚至可以追溯到更早的泛型方法）。一个类实例表达式可以出现在两个或更多不同的上下文中，并会像下面这样推断出适当的类型参数：
+
+    List<String> listOfStrings = new ArrayList<>();
+    List<Integer> listOfIntegers = new ArrayList<>();
+
+
+### 特殊的void兼容规则 
+如果一个Lambda的主体是一个语句表达式， 它就和一个返回void的函数描述符兼容（当然需要参数列表也兼容）。例如，以下两行都是合法的，尽管List的add方法返回了一个boolean，而不是Consumer上下文（T -> void）所要求的void：
+
+    // Predicate返回了一个boolean
+    Predicate<String> p = s -> list.add(s);
+    // Consumer返回了一个void
+    Consumer<String> b = s -> list.add(s);
+
+Lambda表达式: 可以从赋值的上下文、方法调用的上下文（参数和返回值），以及类型转换的上下文中获得目标类型。
+
+类型检查——为什么下面的代码不能编译呢？ 你该如何解决这个问题呢？
+    Object o = () -> {System.out.println("Tricky example"); };
+答案： Lambda表达式的上下文是Object（目标类型）。但Object不是一个函数式接口。为了解决这个问题，你可以把目标类型改成Runnable，它的函数描述符是() -> void：
+    Runnable r = () -> {System.out.println("Tricky example"); };
+
+
+### 类型推断 
+Java编译器会从上下文（目标类型）推断出用什么函数式接口来配合Lambda表达式，这意味着它也可以推断出适合Lambda的签名，因为函数描述符可以通过目标类型来得到。这样做的好处在于，编译器可以了解Lambda表达式的参数类型，这样就可以在Lambda语法中省去标注参数类型。
+    List<Apple> greenApples =
+        filter(inventory, a -> "green".equals(a.getColor()));  // a 没有显示类型
+
+    Comparator<Apple> c =
+        (Apple a1, Apple a2) -> a1.getWeight().compareTo(a2.getWeight()); //没有类型推断
+    Comparator<Apple> c =
+        (a1, a2) -> a1.getWeight().compareTo(a2.getWeight());  // a1, a2 有类型推断
+
+### 使用局部变量
+Lambda表达式也允许使用自由变量（不是参数，而是在外层作用域中定义的变量），就像匿名类一样。 它们被称作捕获Lambda。例如，下面的Lambda捕获了portNumber变量：
+     int portNumber = 1337;
+     Runnable r = () -> System.out.println(portNumber);
+
+尽管如此，还有一点点小麻烦：关于能对这些变量做什么有一些限制。 Lambda可以没有限制地捕获（也就是在其主体中引用）实例变量和静态变量。但局部变量必须显式声明为final，或事实上是final。换句话说， Lambda表达式只能捕获指派给它们的局部变量一次。（注：捕获实例变量可以被看作捕获最终局部变量this。） 例如，下面的代码无法编译，因为portNumber 变量被赋值两次：
+    int portNumber = 1337;
+    Runnable r = () -> System.out.println(portNumber);   <-  错误： Lambda表达式引用的
+                                                                                                     局部变量必须是最终的（ final）或事实上最终的
+    portNumber = 31337;
+
+#### 对局部变量的限制
+第一，实例变量和局部变量背后的实现有一个关键不同:
+                实例变量都存储在堆中，而局部变量则保存在栈上。如果Lambda可以直接访问局部变量，而且Lambda是在一个线程中使用的，则使用Lambda的线程，可能会在分配该变量的线程将这个变量收回之后，去访问该变量。因此， Java在访问自由局部变量时，实际上是在访问它的副本，而不是访问原始变量。如果局部变量仅仅赋值一次那就没有什么区别了——因此就有了这个限制。
+第二，这一限制不鼓励你使用改变外部变量的典型命令式编程模式（我们会在以后的各章中解释，这种模式会阻碍很容易做到的并行处理）。
+
+### 闭包
+你可能已经听说过闭包（closure，不要和Clojure编程语言混淆）这个词，你可能会想Lambda是否满足闭包的定义。用科学的说法来说，闭包就是一个函数的实例，且它可以无限制地访问那个函数的非本地变量。例如，闭包可以作为参数传递给另一个函数。它也可以访问和修改其作用域之外的变量。现在， Java 8的Lambda和匿名类可以做类似于闭包的事情：
+它们可以作为参数传递给方法，并且可以访问其作用域之外的变量。但有一个限制：它们不能修改定义Lambda的方法的局部变量的内容。这些变量必须是隐式最终的。可以认为Lambda是对值封闭，而不是对变量封闭。
+如前所述，这种限制存在的原因在于局部变量保存在栈上，并且隐式表示它们仅限于其所在线程。如果允许捕获可改变的局部变量，就会引发造成线程不安全的新的可能性，而这是我们不想看到的（实例变量可以，因为它们保存在堆中，而堆是在线程之间共享的） 。
+
+
+
+## 方法引用 
+### 方法引用介绍 
 
 先前：
 inventory.sort((Apple a1, Apple a2)
@@ -124,7 +244,7 @@ inventory.sort((Apple a1, Apple a2)
 它是如何工作的呢？
 当你需要使用方法引用时，目标引用放在分隔符::前，方法的名称放在后面 。例如，Apple::getWeight就是引用了Apple类中定义的方法getWeight。请记住，不需要括号，因为你没有实际调用这个方法。方法引用就是Lambda表达式(Apple a) -> a.getWeight()的快捷写法。
 
-Lambda及其等效方法引用的例子:
+### Lambda及其等效方法引用的例子: 
 
 |Lambda|等效方法引用|
 |------|----------|
@@ -133,7 +253,7 @@ Lambda及其等效方法引用的例子:
 |(str, i)->str.substring(i)|String::substring|
 |(String s)->System.out.println(s)|System.out::println|
 
-#### 如何构建方法引用
+#### 如何构建方法引用 
 方法引用主要有三类：
 1. 指向静态方法的方法引用 - 例如Integer的parseInt方法，写作Integer::parseInt
 2. 指向任意类型实例方法的方法引用（例如String的length方法，写作String::length）
@@ -157,24 +277,24 @@ BiPredicate<List<String>, String> contains = List::contains;
 这是因为，目标类型描述的函数描述符是 (List<String>,String) -> boolean，而
 List::contains可以被解包成这个函数描述符。
 
-### 构造函数引用
+### 构造函数引用 
 对于一个现有构造函数，你可以利用它的名称和关键字new来创建它的一个引用：ClassName::new。它的功能与指向静态方法的引用类似。
 
 例如，假设有一个构造函数**没有参数**。它**适合Supplier的签名** () -> Apple。你可以这样做：<br>
 ```
-_Supplier<Apple> c1 = Apple::new;_<br>
-_Apple a1 = c1.get();_<br>
+Supplier<Apple> c1 = Apple::new;
+Apple a1 = c1.get();
 ```
 等价于：<br>
 ```
-_Supplier<Apple> c1 = () -> new Apple();_<br>
-_Apple a1 = c1.get()_<br>
+Supplier<Apple> c1 = () -> new Apple();
+Apple a1 = c1.get();
 ```
 
 如果你的构造函数的签名是Apple(Integer weight)，那么它就**适合Function接口的签名**，于是你可以这样写：<br>
 ```
-_Function<Integer, Apple> c2 = Apple::new;_<br>
-_Apple a2 = c2.apply(110);_<br>
+Function<Integer, Apple> c2 = Apple::new;
+Apple a2 = c2.apply(110);
 ```
 等价于：<br>
 ```
@@ -229,7 +349,7 @@ public static Fruit giveMeFruit(String fruit, Integer weight){
 }
 ```
 
-实例：创建一个含三个参数的构造函数的函数式接口 并引用
+#### 实例-创建一个含三个参数的构造函数的函数式接口并引用
 ```
 public interface TriFunction<T, U, V, R> {
     R apply(T t, U u, V v);
