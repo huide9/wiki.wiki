@@ -7,12 +7,51 @@
  *[方法引用介绍](#方法引用介绍)<br>
  *[如何构建方法引用](#如何构建方法引用) <br>
  *[构造函数引用](#构造函数引用)<br>
-
+[Java 8中的常用函数式接口](*Java-8中的常用函数式接口)
 # Lambda Notes
 
 ## Java 8中有效的Lambda表达式
+|序号|表达式 | 说明 |
+|----|----|----|
+|1 |(String s) -> s.length()|第一个Lambda表达式具有一个String类型的参数并返回一个int。 Lambda没有return语句，因为已经隐含了return|
+|2| (Apple a) -> a.getWeight() > 150| 第二个Lambda表达式有一个Apple 类 型 的参数并返回一个boolean （苹果的重量是否超过150克）|
+|3|(int x, int y) -> {<br>   System.out.println("Result: ");<br>   System.out.println(x + y);<br>}| 第三个Lambda表达式具有两个int类型的参数而没有返回值（ void返回）。注意Lambda表达式可以包含多行语句，这里是两行 |
+|4|()->42| 第四个Lambda表达式没有参数，返回一个int |
+|5|(Apple a1, Apple a2) -> a1.getWeight().compareTo(a2.getWeight()) | 第五个Lambda表达式具有两个Apple类型的参数，返回一个int：比较两个Apple的重量 |
+
+Java语言设计者选择这样的语法，是因为C#和Scala等语言中的类似功能广受欢迎。 
+
+Lambda的基本语法是:```  (parameters) -> expression```
+<br>或（请注意语句的花括号）
+```    (parameters) -> { statements; } ```
+
+**Lambda仅可用于上下文是函数式接口的情况.**
 
 ## 函数式接口
+就是只定义一个抽象方法的接口
+
+**Java API中的一些函数式接口:**
+```
+public interface Predicate<T>{
+   boolean test (T t);
+}
+
+public interface Comparator<T> {
+  int compare(T o1, T o2);
+}
+public interface Runnable{
+  void run();
+}
+public interface ActionListener extends EventListener{
+  void actionPerformed(ActionEvent e);
+}
+public interface Callable<V>{
+  V call();
+}
+public interface PrivilegedAction<V>{
+  V run();
+}
+```
 
 ## 函数描述符
 函数式接口的抽象方法的签名基本上就是Lambda表达式的签名。我们将这种抽象方法叫作函数描述符。
@@ -22,12 +61,10 @@
 Java API中已经有了几个函数式接口，比如 Comparable、 Runnable和Callable。
 
 
-
-
-Java类型要么是引用类型（比如Byte、 Integer、 Object、 List） ，要么是原始类型（比如int、 double、 byte、 char）。但是泛型（比如Consumer<T>中的T）只能绑定到引用类型  --  这是由泛型内部的实现方式造成的。 
-在Java里有一个将原始类型转换为对应的引用类型的机制。这个机制叫作装箱（boxing） 。
-相反的操作，也就是将引用类型转换为对应的原始类型，叫作拆箱（unboxing）。 
-Java还有一个自动装箱机制来帮助程序员执行这一任务：装箱和拆箱操作是自动完成的。
+Java类型要么是引用类型（比如Byte、 Integer、 Object、 List） ，要么是原始类型（比如int、 double、 byte、 char）。但是**泛型（比如Consumer<T>中的T）只能绑定到引用类型**  --  这是由泛型内部的实现方式造成的。 
+* 在Java里有一个将原始类型转换为对应的引用类型的机制。这个机制叫作装箱（boxing） 。
+* 相反的操作，也就是将引用类型转换为对应的原始类型，叫作拆箱（unboxing）。 
+* Java还有一个自动装箱机制来帮助程序员执行这一任务：装箱和拆箱操作是自动完成的。
 但这在性能方面是要付出代价的。装箱后的值本质上就是把原始类型包裹起来，并保存在堆里。因此，装箱后的值需要更多的内存，并需要额外的内存搜索来获取被包裹的原始值。
 
 **Java 8为我们前面所说的函数式接口带来了一个专门的版本，以便在输入和输出都是原始类型时避免自动装箱的操作。**比如，在下面的代码中，使用IntPredicate就避免了对值1000进行装箱操作，但要是用Predicate<Integer>就会把参数1000装箱到一个Integer对象中：
@@ -42,13 +79,13 @@ Java还有一个自动装箱机制来帮助程序员执行这一任务：装箱�
     oddNumbers.test(1000);                                                             //  装箱操作
 
 
-
-
-      Java 8中的常用函数式接口
+## Java 8中的常用函数式接口
 请记住， (T,U) -> R的表达方式展示了应当如何思考一个函数描述符。表的左侧代表了参数类型。这里它代表一个函数，具有两个参数，分别为泛型T和U，返回类型为R。
 
 |函数式接口	|函数描述符 	 |原始类型特化	 |Sample Code       |
 |---------------|----------------|---------------|------------------|
+|ActionListiener|  |     |public interface ActionListener extends EventListener{<br>  void actionPerformed(ActionEvent e);<br>}|
+|Callable| | |public interface Callable<V>{<br>  V call();<br> }|
 | Comparator<T>	| 	 	 |               |// java.util.Comparator <br>public interface Comparator<T> { <br>    public int compare(T o1, T o2); <br>    }|
 | Runnable	| | | 	 	 // java.lang.Runnable<br>public interface Runnable{<br>  public void run();<br>}|
 | Predicate<T>	| T->boolean    |     	 IntPredicate, LongPredicate, DoublePredicate 	|@FunctionalInterface<br> public interface Predicate<T>{    <br>    boolean test(T t); <br>} |
