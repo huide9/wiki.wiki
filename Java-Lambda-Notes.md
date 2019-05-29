@@ -55,6 +55,7 @@ Java还有一个自动装箱机制来帮助程序员执行这一任务：装箱�
 Lambdas及函数式接口的例子:
 
 |使用案例| Lambda 例子| 对应的函数式接口|
+|-------|-----------|--------------|
 |boolean 表达式| (List<String> list)-> list.isEmpty() | Predicate<List<String>>|
 |创建对象|()->new Apple(10) |Supplier<Apple>|
 |消费对象|(Apple a)->System.out.println(a.getWeight()) | Consumer<Apple) |
@@ -63,3 +64,133 @@ Lambdas及函数式接口的例子:
 |比较两个对象|(Apple a1, Apple a2)->a1.getWeight().compare(a2.getWeight()) | Comparator<Apple> or BiFunction<Apple, Apple, Integer> or ToIntBiFunction<Apple, Apple>|
 
 
+## 方法引用
+### 方法引用介绍
+
+先前：
+inventory.sort((Apple a1, Apple a2)
+    -> a1.getWeight().compareTo(a2.getWeight()));
+
+之后（使用方法引用和java.util.Comparator.comparing）：
+ inventory.sort(comparing(Apple::getWeight));       // 方法引用
+
+方法引用可以被看作仅仅调用特定方法的Lambda的一种快捷写法。它的基本思想是，如果一个Lambda代表的只是“直接调用这个方法”，那最好还是用名称来调用它，而不是去描述如何调用它。事实上，方法引用就是让你根据已有的方法实现来创建Lambda表达式。但是，显式地指明方法的名称，你的代码的可读性会更好。
+
+它是如何工作的呢？
+当你需要使用方法引用时，目标引用放在分隔符::前，方法的名称放在后面 。例如，Apple::getWeight就是引用了Apple类中定义的方法getWeight。请记住，不需要括号，因为你没有实际调用这个方法。方法引用就是Lambda表达式(Apple a) -> a.getWeight()的快捷写法。
+
+Lambda及其等效方法引用的例子:
+
+|Lambda|等效方法引用|
+|------|----------|
+|(Apple a)->a.getWeight()|Apple::getWeight|
+|()->Thread.currentThread().dumpStack()|Thread.currentThread::dumpStack|
+|(str, i)->str.substring(i)|String::substring|
+|(String s)->System.out.println(s)|System.out::println|
+
+#### 如何构建方法引用
+方法引用主要有三类：
+1. 指向静态方法的方法引用 - 例如Integer的parseInt方法，写作Integer::parseInt
+2. 指向任意类型实例方法的方法引用（例如String的length方法，写作String::length）
+3. 指向现有对象的实例方法的方法引用（假设你有一个局部变量expensiveTransaction用于存放Transaction类型的对象，它支持实例方法getValue，那么你就可以写expensiveTransaction::getValue）。
+
+例子：
+方法引用
+下列Lambda表达式的等效方法引用是什么？
+(1) Function<String, Integer> stringToInteger =
+(String s) -> Integer.parseInt(s);
+(2) BiPredicate<List<String>, String> contains =
+(list, element) -> list.contains(element);
+答案如下。
+(1) 这个Lambda表达式将其参数传给了Integer的静态方法parseInt。这种方法接受一
+个需要解析的String，并返回一个Integer。因此，可以使用图3-5中的办法➊（Lambda表达
+式调用静态方法）来重写Lambda表达式，如下所示：
+Function<String, Integer> stringToInteger = Integer::parseInt;
+(2) 这个Lambda使用其第一个参数，调用其contains方法。由于第一个参数是List类型
+的，你可以使用图3-5中的办法➋，如下所示：
+BiPredicate<List<String>, String> contains = List::contains;
+这是因为，目标类型描述的函数描述符是 (List<String>,String) -> boolean，而
+List::contains可以被解包成这个函数描述符。
+
+### 构造函数引用
+对于一个现有构造函数，你可以利用它的名称和关键字new来创建它的一个引用：ClassName::new。它的功能与指向静态方法的引用类似。
+
+例如，假设有一个构造函数**没有参数**。它**适合Supplier的签名** () -> Apple。你可以这样做：<br>
+```
+_Supplier<Apple> c1 = Apple::new;_<br>
+_Apple a1 = c1.get();_<br>
+```
+等价于：<br>
+```
+_Supplier<Apple> c1 = () -> new Apple();_<br>
+_Apple a1 = c1.get()_<br>
+```
+
+如果你的构造函数的签名是Apple(Integer weight)，那么它就**适合Function接口的签名**，于是你可以这样写：<br>
+```
+_Function<Integer, Apple> c2 = Apple::new;_<br>
+_Apple a2 = c2.apply(110);_<br>
+```
+等价于：<br>
+```
+_Function<Integer, Apple> c2 = (Integer weight)->new Apple(i);_<br>
+_Apple a2 = c2.apply(110);_<br>
+```
+
+
+一个由Integer构成的List中的每个元素都通过我们前面定义的类似的map方法传递给了Apple的构造函数，得到了一个具有不同重量苹果的List：
+```
+ List<Integer> weights = Arrays.asList(7, 3, 4, 10);
+ List<Apple> apples = map(weights, Apple::new);
+
+ public static List<Apple> map(List<Integer> list,
+                              Function<Integer, Apple> f){
+     List<Apple> result = new ArrayList<>();
+     for(Integer e: list){
+         result.add(f.apply(e));
+     }
+     return result;
+ }
+```
+如果你有一个具有两个参数的构造函数Apple(String color, Integer weight)，那么
+它就适合BiFunction接口的签名，于是你可以这样写：
+```
+BiFunction<String, Integer, Apple> c3 = Apple::new;
+Apple c3 = c3.apply("green", 110);
+```
+等价于：
+```
+BiFunction<String, Integer, Apple> c3 = 
+      (color, weight) -> new Apple(color, weight);
+Apple c3 = c3.apply("green", 110);
+             
+```
+
+不将构造函数实例化却能够引用它，这个功能有一些有趣的应用。
+例如，你可以使用Map来将构造函数映射到字符串值。你可以创建一个giveMeFruit方法，给它一个String和一个
+Integer，它就可以创建出不同重量的各种水果：
+```
+static Map<String, Function<Integer, Fruit>> map = new HashMap<>();
+
+static {
+    map.put("apple", Apple::new);
+    map.put("orange", Orange::new);
+    // etc...
+}
+
+public static Fruit giveMeFruit(String fruit, Integer weight){
+    return map.get(fruit.toLowerCase())
+               .apply(weight);
+}
+```
+
+实例：创建一个含三个参数的构造函数的函数式接口 并引用
+```
+public interface TriFunction<T, U, V, R> {
+    R apply(T t, U u, V v);
+}
+```
+使用构造函数引用：
+```
+TriFunction <Integer, Integer, Integer, Color> colorFactory = Color::new;  //?RGB? 
+```
