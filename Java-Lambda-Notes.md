@@ -433,12 +433,56 @@ inventory.sort(comparing((a) -> a.getWeight()));
 思也很明显，并且代码读起来和问题描述差不多：“对库存进行排序，比较苹果的重量。”
 
 ## Useful methods to compose lambda expressions
-Java 8 许多函数式接口，比如用于传递Lambda表达式的Comparator、Function和Predicate都提供了允许你进行复合的方法。这是什么意思呢？在实践中，这意味着你可以把多个简单的Lambda组合成复杂的表达式。比如，你可以让两个谓词(predicates)之间做一个or操作，组合成一个更大的谓词。而且，你还可以让一个函数(function)的结果成为另一个函数(function)的输入。你可能会想，函数式接口中怎么可能有更多的方法呢？（毕竟，这违背了函数式接口的定义啊！）窍门在于，我们即将介绍的方法都是默认方法，也就是说它们不是抽象方法。
+Java 8 许多函数式接口，比如用于传递Lambda表达式的Comparator、Function和Predicate都提供了允许你进行复合的方法。这是什么意思呢？在实践中，这意味着你可以把多个简单的Lambda组合成复杂的表达式。比如，你可以让两个谓词(predicates)之间做一个or操作，组合成一个更大的谓词(predicate)。而且，你还可以让一个函数(function)的结果成为另一个函数(function)的输入。你可能会想，函数式接口中怎么可能有更多的方法呢？（毕竟，这违背了函数式接口的定义啊！）窍门在于，我们即将介绍的方法都是**默认方法**，也就是说它们不是抽象方法。
 ### Composing Comparators
+例子: reverse
+```inventory.sort(comparing(Apple::getWeight).reversed());```
+<br>比较器链:
+```
+inventory.sort(comparing(Apple::getWeight)
+         .reversed()
+         .thenComparing(Apple::getCountry));
+```
 
 ### Composing Predicates
-
-
+* negate
+```
+Predicate<Apple> notRedApple = redApple.negate();
+```
+* and 
+```
+Predicate<Apple> redAndHeavyApple =
+                redApple.and(a -> a.getWeight() > 150);
+```
+* or
+```
+Predicate<Apple> redAndHeavyAppleOrGreen =
+               redApple.and(a -> a.getWeight() > 150)
+               .or(a -> "green".equals(a.getColor()));
+```
 ### Composing Functions]
+* andThen - andThen方法会返回一个函数，它先对输入应用一个给定函数，再对输出应用另一个函数。比如，假设有一个函数f给数字加1 (x -> x + 1)，另一个函数g给数字乘2，你可以将它们组合成一个函数h，先给数字加1，再给结果乘2：
+```
+Function<Integer, Integer> f = x -> x + 1;
+Function<Integer, Integer> g = x -> x * 2;
+Function<Integer, Integer> h = f.andThen(g);   // return 4
+int result = h.apply(1);
+```
 
+* compose - 类似地使用compose方法，先把给定的函数用作compose的参数里面给的那个函
+数，然后再把函数本身用于结果。比如在上一个例子里用compose的话，它将意味着f(g(x))，
+而andThen则意味着g(f(x))：
+```
+Function<Integer, Integer> f = x -> x + 1;
+Function<Integer, Integer> g = x -> x * 2;
+Function<Integer, Integer> h = f.compose(g);  // return 3
+//alternatively:
+Function<Integer, Integer> h = g.compose(f);  // return 4
+int result = h.apply(1);
+```
+数据函数解释执行顺序:
+```
+f.andThen(g) =>  g(f(x))
+f.compose(g) =>  f(g(x))
+```
 ## Java8 Lambdas
