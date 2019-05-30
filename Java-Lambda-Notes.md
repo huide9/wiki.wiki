@@ -17,8 +17,14 @@
  - [Lambda及其等效方法引用的例子:](#Lambda及其等效方法引用的例子:)<br>
    - [如何构建方法引用](#如何构建方法引用) <br>
  - [构造函数引用](#构造函数引用)<br>
-   - [实例-创建一个含三个参数的构造函数的函数式接口并引用](#实例-创建一个含三个参数的构造函数的函数式接口并引用)
+   - [实例-创建一个含三个参数的构造函数的函数式接口并引用](#实例-创建一个含三个参数的构造函数的函数式接口并引用)<br>
 
+[Lambda 和方法引用实例](#Lambda-和方法引用实例)<br>
+[Useful methods to compose lambda expressions](#Useful-methods-to-compose-lambda-expressions)<br>
+ - [比较器复合 Composing Comparators](#Composing-Comparators)
+ - [谓词复合 Composing Predicates](#Composing-Predicates)
+ - [函数复合 Composing Functions](#Composing-Functions)
+[Java8 Lambdas](#Java8-Lambdas)
 
 ## Java 8中有效的Lambda表达式
 |序号|表达式 | 说明 |
@@ -359,3 +365,80 @@ public interface TriFunction<T, U, V, R> {
 ```
 TriFunction <Integer, Integer, Integer, Color> colorFactory = Color::new;  //?RGB? 
 ```
+
+## Lambda-和方法引用实例
+
+问题： **用不同的排序策略给一个Apple列表排序** <br>
+并需要展示如何把一个原始粗暴的解决方案转变得更为简明。这会用到迄今讲到的所有概念和功能：行为参数化、匿名类、 Lambda 表达式和方法引用。
+
+最终解决方案是这样的：
+```
+inventory.sort(comparing(Apple::getWeight));
+```
+
+**第 1 步：传递代码**
+Java 8的API已经为你提供了一个List可用的sort方法，你不用自己去实现它。那么最困难的部分已经搞定了！但是，如何把排序策略传递给sort方法呢？你看， sort方法的
+签名是这样的：
+void sort(Comparator<? super E> c)
+它需要一个Comparator对象来比较两个Apple！这就是在Java中传递策略的方式：它们必须包裹在一个对象里。我们说sort的行为被参数化了：传递给它的排序策略不同，其行为也会不同。
+
+第一个解决方案看上去是这样的：
+```
+public class AppleComparator implements Comparator<Apple> {
+    public int compare(Apple a1, Apple a2){
+        return a1.getWeight().compareTo(a2.getWeight());
+    }
+}
+inventory.sort(new AppleComparator());
+```
+**第 2 步：使用匿名类**
+使用匿名类来改进解决方案，而不是实现一个Comparator却只实例化一次：
+```
+inventory.sort(new Comparator<Apple>() {
+    public int compare(Apple a1, Apple a2){
+        return a1.getWeight().compareTo(a2.getWeight());
+    }
+});
+```
+**第 3 步：使用 Lambda 表达式**
+以上解决方案仍然挺啰嗦的。 Java 8引入了Lambda表达式，它提供了一种轻量级语法来实现相同的目标： 传递代码。在需要函数式接口的地方可以使用Lambda表达式。
+* 函数式接口就是仅仅定义一个抽象方法的接口
+* 抽象方法的签名（称为函数描述符）描述了Lambda表达式的签名
+
+在这里， Comparator代表了函数描述符(T, T) -> int。它具体代表的就是(Apple, Apple) -> int。
+改进后的新解决方案看上去就是这样的了：
+```
+inventory.sort((Apple a1, Apple a2)
+    -> a1.getWeight().compareTo(a2.getWeight())
+);
+```
+**Java编译器可以根据Lambda出现的上下文来推断Lambda表达式参数的类型。**
+那么解决方案就可以重写成这样：  
+```
+inventory.sort((a1, a2) -> a1.getWeight().compareTo(a2.getWeight()));
+```
+你的代码还能变得更易读一点吗？ Comparator具有一个叫作comparing的静态辅助方法，它可以接受一个Function来提取Comparable键值，并生成一个Comparator对象。它可以像下面这样用（注意你现在传递的Lambda只有一个参数： Lambda说明了如何从苹果中提取需要比较的键值）：
+```
+Comparator<Apple> c = Comparator.comparing((Apple a) -> a.getWeight());
+```
+现在你可以把代码再改得紧凑一点了：
+```
+import static java.util.Comparator.comparing;
+inventory.sort(comparing((a) -> a.getWeight()));
+```
+**第 4 步：使用方法引用**
+前面解释过，方法引用就是替代那些转发参数的Lambda表达式的语法糖。你可以用方法引用让你的代码更简洁（假设你静态导入了java.util.Comparator.comparing）：
+```inventory.sort(comparing(Apple::getWeight));```
+恭喜你，这就是你的最终解决方案！这比Java 8之前的代码好在哪儿呢？它比较短；它的意
+思也很明显，并且代码读起来和问题描述差不多：“对库存进行排序，比较苹果的重量。”
+
+## Useful methods to compose lambda expressions
+Java 8 许多函数式接口，比如用于传递Lambda表达式的Comparator、Function和Predicate都提供了允许你进行复合的方法。这是什么意思呢？在实践中，这意味着你可以把多个简单的Lambda组合成复杂的表达式。比如，你可以让两个谓词(predicates)之间做一个or操作，组合成一个更大的谓词。而且，你还可以让一个函数(function)的结果成为另一个函数(function)的输入。你可能会想，函数式接口中怎么可能有更多的方法呢？（毕竟，这违背了函数式接口的定义啊！）窍门在于，我们即将介绍的方法都是默认方法，也就是说它们不是抽象方法。
+### Composing Comparators
+
+### Composing Predicates
+
+
+### Composing Functions]
+
+## Java8 Lambdas
