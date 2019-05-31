@@ -1,0 +1,2 @@
+* [汽车控制的核心技术——线控技术解析](https://www.auto-made.com/news/show-14156.html) <br>
+* [Development of Steering Control System for Autonomous Vehicle Using Geometry-Based Path Tracking Algorithm](https://www.e-sciencecentral.org/articles/SC000011141)<br>
