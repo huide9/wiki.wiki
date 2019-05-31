@@ -23,6 +23,7 @@
 [Useful methods to compose lambda expressions](#Useful-methods-to-compose-lambda-expressions)<br>
  - [比较器复合 Composing Comparators](#Composing-Comparators)
  - [谓词复合 Composing Predicates](#Composing-Predicates)
+   - [实例](#实例)
  - [函数复合 Composing Functions](#Composing-Functions)
 [Java8 Lambdas](#Java8-Lambdas)
 
@@ -460,7 +461,7 @@ Predicate<Apple> redAndHeavyAppleOrGreen =
                redApple.and(a -> a.getWeight() > 150)
                .or(a -> "green".equals(a.getColor()));
 ```
-### Composing Functions]
+### Composing Functions
 * andThen - andThen方法会返回一个函数，它先对输入应用一个给定函数，再对输出应用另一个函数。比如，假设有一个函数f给数字加1 (x -> x + 1)，另一个函数g给数字乘2，你可以将它们组合成一个函数h，先给数字加1，再给结果乘2：
 ```
 Function<Integer, Integer> f = x -> x + 1;
@@ -480,9 +481,33 @@ Function<Integer, Integer> h = f.compose(g);  // return 3
 Function<Integer, Integer> h = g.compose(f);  // return 4
 int result = h.apply(1);
 ```
-数据函数解释执行顺序:
+执行顺序的数学函数解释:
 ```
 f.andThen(g) =>  g(f(x))
 f.compose(g) =>  f(g(x))
 ```
+#### 实例
+对用String表示的一封信做文本转换：
+```
+public class Letter{
+    public static String addHeader(String text){
+        return "From Raoul, Mario and Alan: " + text;
+    }
+    public static String addFooter(String text){
+        return text + " Kind regards";
+    }
+    public static String checkSpelling(String text){
+        return text.replaceAll("labda", "lambda");
+    }
+}
+```
+创建”流水线“ - 加上抬头，然后做拼写检查, 再加落款 ：
+```
+Function<String, String> addHeader = Letter::addHeader;
+Function<String, String> transformationPipeline = 
+                        addHeader.andThen(Letter::checkSpelling)
+                                 .andThen(Letter::addFooter);
+```
+
+
 ## Java8 Lambdas
