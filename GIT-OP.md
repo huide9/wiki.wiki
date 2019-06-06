@@ -1,3 +1,28 @@
+##### TOC:
+
+[config git](#config-git)
+ - [show current configuration](#show-current-configuration)
+
+[Branch Operations](#Branch-Operations)
+ - [create remote branch](#create-remote-branch)
+ - [delete branch](#delete-branch)
+   - [local](#local) 
+   - [Remote](#Remote)
+ - [rename branch](#rename-branch)
+
+[File Operations](#File-Operations)
+ - [rm and reset](#rm-and-reset)
+
+[PR-Merge OPs](#PR-Merge-OPs)
+ - [Interactive merge](#Interactive-merge)
+
+[Roll back](#Roll-back)
+[Other operations](#Other-operations)
+ - [sign off](#sign-off)
+ - [create-a-GitHub-pull-request-with-a-specific-commits](#create-a-GitHub-pull-request-with-a-specific-commits)
+
+[cleaning up the .git folder to reduce the large repo size](#Consider-cleaning-up-the-.git-folder-to-reduce-the-large-repo-size)<br>
+
 常用操作： 
 
 # config git 
@@ -62,7 +87,7 @@ Switch to the branch and then:
 git push origin -u new-name
 ```
 # File Operations
-## rm /reset 
+## rm and reset 
 
 ```git rm --cached <file> ``` makes git stop tracking the file completely (leaving it in the filesystem, unlike plain git rm*)
 ```git reset HEAD <file> ```  unstages any modifications made to the file since the last commit (but doesn't revert them in the filesystem, contrary to what the command name might suggest**). The file remains under revision control.
@@ -72,7 +97,7 @@ git push origin -u new-name
 ```
 ## 
 
-# PR / Merge OPs
+# PR-Merge OPs
 ## Interactive merge 
 ```
 git merge --no-commit --no-ff <branch-to-merge>
