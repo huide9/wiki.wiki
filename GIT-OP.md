@@ -17,6 +17,7 @@
  - [Interactive merge](#Interactive-merge)
 
 [Roll back](#Roll-back)
+
 [Other operations](#Other-operations)
  - [sign off](#sign-off)
  - [create-a-GitHub-pull-request-with-a-specific-commits](#create-a-GitHub-pull-request-with-a-specific-commits)
