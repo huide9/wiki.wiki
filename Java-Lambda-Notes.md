@@ -109,7 +109,7 @@ Java类型要么是引用类型（比如Byte、 Integer、 Object、 List） ，
 | Consumer<T>   |    	 T->void|	 IntConsumer, LongConsumer, DoubleConsumer |public interface Consumer<T>{<br>    void accept(T t);<br>}| 
 | Function<T, R>|  	 T->R	|   IntFunctin<R><br>IntToDoubleFunction<br>IntToLongFunction<br>LongFunction<R>	 <br>LongToDoubleFunction<br>LongToIntFunction<br> DoubleFunction<R><br>ToIntFunction<T>	<br>ToLongFunction<T><br> ToDoubleFunction<T>|public interface Function<T, R>{ <br>   R apply(T t); <br>} |
 | Supplier<T>	| () -> T 	| BooleanSupplier,<br> IntSupplier,<br> LongSupplier,<br> DoubleSupplier<br>| public interface Supplier<T> {<br>    /**<br>     * Gets a result.<br>     * @return a result<br>     */<br> T get();<br>}|
-|UnaryOpeartor<T>|	 T->T	| IntUnaryOperator<br> LongUnaryOperator<br>DoubleUnaryOperator	 | |
+|UnaryOperator<T>|	 T->T	| IntUnaryOperator<br> LongUnaryOperator<br>DoubleUnaryOperator	 | |
 |BinaryOperator<T>|	 (T, T) -> T|	 IntBinaryOperator<br>LongBinaryOperator<br>DoubleBinaryOperator| | 
 |BiPredicate<L, R>|	 (L, R) -> boolean| | |
 |BiConsumer<T, U>|	 (T, U) -> void	 |ObjIntConsumer<T><br>ObjLongConsumer<T><br>ObjDoulbeConsumer<T>| | 
