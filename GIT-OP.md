@@ -5,6 +5,7 @@
 
 [Branch Operations](#Branch-Operations)
  - [create remote branch](#create-remote-branch)
+   - [Push a new local branch to a remote Git repository and track it](#Push-a-new-local-branch-to-a-remote-Git-repository-and-track-it)
  - [delete branch](#delete-branch)
    - [local](#local) 
    - [Remote](#Remote)
@@ -52,6 +53,14 @@ So that a subsequent git pull will know what to do, you might instead want to us
 git push --set-upstream <remote-name> <local-branch-name> 
 As described below, the --set-upstream option sets up an upstream branch:
 
+### Push a new local branch to a remote Git repository and track it
+```
+1. Create a new branch:
+   git checkout -b feature_branch_name
+2. Edit, add and commit your files.
+3. Push your branch to the remote repository:
+   git push -u origin feature_branch_name
+```
 ## delete branch 
 ### local 
 Delete a Local GIT branch
