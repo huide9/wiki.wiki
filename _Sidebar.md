@@ -1,3 +1,4 @@
 [Autopilot](Autopilot)<BR>
 [GIT operation](GIT-OP)<br>
 [Java Related](Java-Related)<br>
+[Rust in action](Rust-in-action)<br>
