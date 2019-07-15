@@ -33,7 +33,10 @@
 
 IO多路复用，就是我们熟知的select、poll、epoll模型。从图上可见，在IO多路复用的时候，process在两个处理阶段都是block住等待的。初看好像IO多路复用没什么用，其实select、poll、epoll的优势在于可以以较少的代价来同时监听处理多个IO。
 
-## 1.4 异步IO
+## 1.4 信号驱动IO 模型
+[[https://user-images.githubusercontent.com/39502251/61196551-690f1200-a684-11e9-8d02-d3cf307786a9.jpeg]]
+
+## 1.5 异步IO
 [[https://user-images.githubusercontent.com/39502251/61190436-1c5e1380-a651-11e9-8822-59433a146dcc.png]]
 
 从上图看出，异步IO要求process在recvfrom操作的两个处理阶段上都不能等待，也就是process调用recvfrom后立刻返回，kernel自行去准备好数据并将数据从kernel的buffer中copy到process的buffer在通知process读操作完成了，然后process在去处理。**遗憾的是，linux的网络IO中是不存在异步IO的，linux的网络IO处理的第二阶段总是阻塞等待数据copy完成的。真正意义上的网络异步IO是Windows下的IOCP（IO完成端口）模型。**
