@@ -20,6 +20,7 @@
 
 ## 1.1 同步IO 之 Blocking IO
 [[https://user-images.githubusercontent.com/39502251/61161621-7e841080-a4b9-11e9-80ba-56c90a8b5956.png]]
+
 上图所示，用户进程process在Blocking IO读recvfrom操作的两个阶段都是等待的。在数据没准备好的时候，process原地等待kernel准备数据。kernel准备好数据后，process继续等待kernel将数据copy到自己的buffer。在kernel完成数据的copy后process才会从recvfrom系统调用中返回。
 
 ## 1.2 同步IO 之 NonBlocking IO
@@ -42,24 +43,19 @@ IO多路复用，就是我们熟知的select、poll、epoll模型。从图上可
 很多时候，我们比较容易混淆non-blocking IO和asynchronous IO，认为是一样的。但是通过上图，几种IO模型的比较，会发现non-blocking IO和asynchronous IO的区别还是很明显的， **non-blocking IO仅仅要求处理的第一阶段不block即可，而asynchronous IO要求两个阶段都不能block住。**
 
 # 2 Linux的socket 事件wakeup callback机制
-在介绍select、poll、epoll前，有必要说说linux(2.6+)内核的事件wakeup callback机制，这是IO多路复用机制存在的本质。 **Linux通过socket睡眠队列来管理所有等待socket的某个事件的process，同时通过wakeup机制来异步唤醒整个睡眠队列上等待事件的process，通知process相关事件发生。通常情况，socket的事件发生的时候，其会顺序遍历socket睡眠队列上的每个process节点，调用每个process节点挂载的callback函数。在遍历的过程中，如果遇到某个节点是排他的，那么就终止遍历，总体上会涉及两大逻辑：（1）睡眠等待逻辑；（2）唤醒逻辑。**
+在介绍select、poll、epoll前，有必要说说linux(2.6+)内核的事件wakeup callback机制，这是IO多路复用机制存在的本质。 **Linux通过socket睡眠队列来管理所有等待socket的某个事件的process，同时通过wakeup机制来异步唤醒整个睡眠队列上等待事件的process，通知process相关事件发生。通常情况，socket的事件发生的时候，其会顺序遍历socket睡眠队列上的每个process节点，调用每个process节点挂载的callback函数。在遍历的过程中，如果遇到某个节点是排他的，那么就终止遍历. 总体上会涉及两大逻辑：（1）睡眠等待逻辑；（2）唤醒逻辑。**
 
 1. 睡眠等待逻辑：涉及select、poll、epoll_wait的阻塞等待逻辑
-```
-[1]select、poll、epoll_wait陷入内核，判断监控的socket是否有关心的事件发生了，如果没，则为当前process构建一个wait_entry节点，然后插入到监控socket的sleep_list
-[2]进入循环的schedule直到关心的事件发生了
-[3]关心的事件发生后，将当前process的wait_entry节点从socket的sleep_list中删除。
-```
+   1. select、poll、epoll_wait陷入内核，判断监控的socket是否有关心的事件发生了，如果没，则为当前process构建一个wait_entry节点，然后插入到监控socket的sleep_list
+   2. 进入循环的schedule,直到关心的事件发生了
+   3. 关心的事件发生后，将当前process的wait_entry节点从socket的sleep_list中删除。
 
 2. 唤醒逻辑:
-```
-[1]socket的事件发生了，然后socket顺序遍历其睡眠队列，依次调用每个wait_entry节点的callback函数
-[2]直到完成队列的遍历或遇到某个wait_entry节点是排他的才停止。
-[3]一般情况下callback包含两个逻辑：
-  1. wait_entry自定义的私有逻辑；
-  2. 唤醒的公共逻辑，主要用于将该wait_entry的process放入CPU的就绪队列，让CPU随后可以调度其执行。
-```
-
+   1. socket的事件发生了，然后顺序遍历socket睡眠队列，依次调用每个wait_entry节点的callback函数
+   2. 直到完成队列的遍历或遇到某个wait_entry节点是排他的才停止。
+   3. 一般情况下callback包含两个逻辑：
+      1. wait_entry自定义的私有逻辑；
+      2. 唤醒的公共逻辑，主要用于将该wait_entry的process放入CPU的就绪队列，让CPU随后可以调度其执行。
 
 下面就上面的两大逻辑，分别阐述select、poll、epoll的异同，为什么epoll能够比select、poll高效。
 
