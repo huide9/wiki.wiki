@@ -26,4 +26,12 @@ resources:
 EOF
 ```
 
+**This needs to be done for each pod that is using a private registry.** 
+
+However, setting of this field can be automated by setting the imagePullSecrets in a serviceAccount resource. Check Add ImagePullSecrets to a Service Account for detailed instructions.
+
+You can use this in conjunction with a per-node .docker/config.json. The credentials will be merged. This approach will work on Google Kubernetes Engine.
+
+
+
 ## Add ImagePullSecrets to a service account
