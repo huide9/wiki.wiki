@@ -3,7 +3,10 @@
 ```
 kubectl exec -it <container_name> -- /bin/sh
 ```
-
+### Opening a shell when a Pod has more than one Container
+```
+kubectl exec -it my-pod --container main-app -- /bin/bash
+```
 ## Expose Pod Information to Containers Through Environment Variables
 ### sample yaml 1 - Use Pod fields as values for environment variables
 ```
