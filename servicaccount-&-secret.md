@@ -25,3 +25,5 @@ resources:
 - pod.yaml
 EOF
 ```
+
+## Add ImagePullSecrets to a service account
