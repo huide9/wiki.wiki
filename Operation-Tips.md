@@ -1,3 +1,17 @@
+[Get pods shell](Get-pods-shell)<br>
+[Expose Pod Information to Containers Through Environment Variables](Expose-Pod-Information-to-Containers-Through-Environment-Variables)
+[]()
+[]()
+[]()
+[]()
+[]()
+[]()
+[]()
+[]()
+
+
+
+
 ## Get pods shell
 
 ```
