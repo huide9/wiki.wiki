@@ -1,15 +1,19 @@
 [Get pods shell](#Get-pods-shell)<br>
+[Expose Pod Information to Containers Through Environment Variables](#Expose-Pod-Information-to-Containers-Through-Environment-Variables)<br>
 [Edit config for running services](#Edit-config-for-running-services)<br>
-[Expose Pod Information to Containers Through Environment Variables](#Expose-Pod-Information-to-Containers-Through-Environment-Variables)
-[]()
-[]()
-[]()
-[]()
-[]()
-[]()
-[]()
-[]()
-
+[Export running config to yaml file](#Export-running-config-to-yaml-file)<br>
+[](#)
+[](#)
+[](#)
+[](#)
+[](#)
+[](#)
+[](#)
+[](#)
+[](#)
+[](#)
+[](#)
+[](#)
 
 
 
@@ -121,4 +125,7 @@ spec:
 $ kubectl -n kube-system edit service kubernetes-dashboard
 ```
 
-
+## Export running config to yaml file
+```
+kubectl get serviceaccounts default -o yaml > ./sa.yaml
+```
