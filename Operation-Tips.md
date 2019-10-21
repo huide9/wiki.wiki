@@ -1,4 +1,5 @@
 [Get pods shell](Get-pods-shell)<br>
+[Edit config for running services](Edit-config-for-running-services)<br>
 [Expose Pod Information to Containers Through Environment Variables](Expose-Pod-Information-to-Containers-Through-Environment-Variables)
 []()
 []()
@@ -114,3 +115,10 @@ spec:
               resource: limits.memory
   restartPolicy: Never
 ```
+
+## Edit config for running services
+```
+$ kubectl -n kube-system edit service kubernetes-dashboard
+```
+
+
