@@ -1,6 +1,6 @@
-[Get pods shell](Get-pods-shell)<br>
-[Edit config for running services](Edit-config-for-running-services)<br>
-[Expose Pod Information to Containers Through Environment Variables](Expose-Pod-Information-to-Containers-Through-Environment-Variables)
+[Get pods shell](#Get-pods-shell)<br>
+[Edit config for running services](#Edit-config-for-running-services)<br>
+[Expose Pod Information to Containers Through Environment Variables](#Expose-Pod-Information-to-Containers-Through-Environment-Variables)
 []()
 []()
 []()
