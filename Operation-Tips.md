@@ -2,18 +2,39 @@
 [Expose Pod Information to Containers Through Environment Variables](#Expose-Pod-Information-to-Containers-Through-Environment-Variables)<br>
 [Edit config for running services](#Edit-config-for-running-services)<br>
 [Export running config to yaml file](#Export-running-config-to-yaml-file)<br>
-[](#)
-[](#)
-[](#)
-[](#)
-[](#)
-[](#)
-[](#)
-[](#)
-[](#)
-[](#)
-[](#)
-[](#)
+[Scale service nodes](#Scale-service-nodes)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
+[](#)<br>
 
 
 
@@ -129,3 +150,9 @@ $ kubectl -n kube-system edit service kubernetes-dashboard
 ```
 kubectl get serviceaccounts default -o yaml > ./sa.yaml
 ```
+## Scale service nodes
+``` kubectl scale deployment/selenium-node-chrome --replicas=100```
+
+##
+
+## 
