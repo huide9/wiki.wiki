@@ -3,6 +3,7 @@
 [Edit config for running services](#Edit-config-for-running-services)<br>
 [Export running config to yaml file](#Export-running-config-to-yaml-file)<br>
 [Scale service nodes](#Scale-service-nodes)<br>
+[Delete pods stuck in Terminating](#Delete-pods-stuck-in-Terminating)<br>
 [](#)<br>
 [](#)<br>
 [](#)<br>
@@ -155,4 +156,17 @@ kubectl get serviceaccounts default -o yaml > ./sa.yaml
 
 ##
 
-## 
+## Delete pods stuck in Terminating
+### single pod
+```
+ kubectl delete pods/$x --grace-period=0 --force
+```
+### multiple pods in similar name
+```
+dirs=`kubectl get pods -n <namespace> -o name`;
+for x in $dirs; do
+  if [[ $x =~ "node-chrome" ]]; then
+     kubectl delete pods/$x --grace-period=0 --force
+  fi
+done
+```
