@@ -162,6 +162,7 @@ kubectl get serviceaccounts default -o yaml > ./sa.yaml
  kubectl delete pods/$x --grace-period=0 --force
 ```
 ### multiple pods in similar name
+[Force Delete StatefulSet Pods](https://kubernetes.io/docs/tasks/run-application/force-delete-stateful-set-pod/)
 ```
 dirs=`kubectl get pods -n <namespace> -o name`;
 for x in $dirs; do
